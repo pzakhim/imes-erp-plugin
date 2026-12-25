@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "imes-knowledge": {
+      "serverUrl": "https://<ten-mien-do-quan-tri-vien-cung-cap>/api/v1/mcp/default",
+      "headers": {
+        "Authorization": "Bearer <YOUR_API_KEY>"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "imes-erp-plugin",
+  "displayName": "IMES ERP Assistant",
+  "version": "1.1.0",
+  "description": "Trợ lý nghiệp vụ IMES ERP dành cho người dùng cuối: kết nối IMES Knowledge MCP để hiểu quy tắc chứng từ, hỗ trợ tạo/sửa/xoá/truy vấn/tóm tắt trên giao diện ERP và lập lịch kiểm tra dữ liệu định kỳ bằng ngôn ngữ dễ hiểu.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Hướng dẫn mình tạo Đơn mua hàng mới trên IMES ERP và kiểm tra trước các thông tin bắt buộc.",
+    "Tra cứu và tóm tắt nhanh các chứng từ đang chờ duyệt hoặc chưa hoàn tất trên IMES ERP.",
+    "Lập lịch kiểm tra dữ liệu định kỳ lúc 08:30 sáng thứ Hai đến thứ Sáu và báo cáo gọn cho mình."
+  ],
+  "author": {
+    "name": "IMES Team"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pzakhim/imes-erp-plugin"
+  }
+}

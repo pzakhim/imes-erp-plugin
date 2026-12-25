@@ -1,0 +1,25 @@
+{
+  "name": "imes-erp-plugin",
+  "displayName": "IMES ERP Assistant",
+  "version": "1.1.0",
+  "description": "Trợ lý nghiệp vụ IMES ERP cho người dùng cuối: tìm phiếu, xem báo cáo, tạo, sửa, duyệt, hủy trên IMES bằng lời thường. Luôn kiểm tra ảnh hưởng và hỏi xác nhận trước khi thay đổi dữ liệu.",
+  "author": {
+    "name": "IMES Team"
+  },
+  "repository": "https://github.com/pzakhim/imes-erp-plugin",
+  "userConfig": {
+    "mcp_url": {
+      "type": "string",
+      "title": "Địa chỉ tri thức IMES",
+      "description": "Địa chỉ do quản trị viên IMES cung cấp, dạng https://<tên miền>/api/v1/mcp/<tên công ty>",
+      "required": true
+    },
+    "api_key": {
+      "type": "string",
+      "title": "Khóa kết nối IMES",
+      "description": "Khóa do quản trị viên IMES cung cấp, thường bắt đầu bằng imes_kp_",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

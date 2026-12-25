@@ -1,0 +1,8 @@
+mcp_config.json
+erp_settings.json
+.env
+.env.*
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="imesBg" x1="16" y1="14" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="55%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#3730A3" />
+    </linearGradient>
+    <linearGradient id="imesAccent" x1="34" y1="32" x2="94" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CCFBF1" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <rect x="14" y="14" width="100" height="100" rx="24" fill="url(#imesBg)" stroke="#E2E8F0" stroke-opacity="0.35" stroke-width="2" />
+  <rect x="30" y="34" width="44" height="58" rx="8" stroke="url(#imesAccent)" stroke-width="5" fill="#FFFFFF" fill-opacity="0.08" />
+  <line x1="40" y1="49" x2="64" y2="49" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+  <line x1="40" y1="62" x2="64" y2="62" stroke="#CCFBF1" stroke-width="4.5" stroke-linecap="round" />
+  <line x1="40" y1="75" x2="56" y2="75" stroke="#99F6E4" stroke-width="4.5" stroke-linecap="round" />
+  <circle cx="86" cy="78" r="18" fill="#1E1B4B" stroke="#99F6E4" stroke-width="3.5" />
+  <path d="M86 67L89.1 74.9L97 78L89.1 81.1L86 89L82.9 81.1L75 78L82.9 74.9L86 67Z" fill="#5EEAD4" />
+</svg>
