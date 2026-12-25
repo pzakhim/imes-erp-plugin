@@ -6,6 +6,7 @@
   "author": {
     "name": "IMES Team"
   },
+  "license": "MIT",
   "repository": "https://github.com/pzakhim/imes-erp-plugin",
   "userConfig": {
     "mcp_url": {
