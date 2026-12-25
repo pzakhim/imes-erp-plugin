@@ -1,0 +1,12 @@
+{
+  "name": "imespro",
+  "owner": { "name": "IMESPRO" },
+  "metadata": { "description": "Plugin IMES ERP cho Claude" },
+  "plugins": [
+    {
+      "name": "imes-erp-plugin",
+      "source": "./",
+      "description": "Trợ lý IMES ERP: tra cứu, tạo, sửa và kiểm tra chứng từ."
+    }
+  ]
+}
