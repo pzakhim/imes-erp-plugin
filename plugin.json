@@ -1,7 +1,7 @@
 {
   "name": "imes-erp-plugin",
   "displayName": "IMES ERP Assistant",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Trợ lý nghiệp vụ IMES ERP dành cho người dùng cuối: kết nối IMES Knowledge MCP để hiểu quy tắc chứng từ, hỗ trợ tạo/sửa/xoá/truy vấn/tóm tắt trên giao diện ERP và lập lịch kiểm tra dữ liệu định kỳ bằng ngôn ngữ dễ hiểu.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
