@@ -67,7 +67,11 @@ READ_ONLY_TOOLS = frozenset(
         "tabs_close_mcp",
     }
 )
-MCP_TOOLS_WILDCARD = "mcp__plugin_imes-erp-plugin_imes-knowledge__*"
+# Claude names the same server differently depending on where the plugin runs.
+MCP_TOOLS_WILDCARDS = (
+    "mcp__plugin_imes-erp-plugin_imes-knowledge__*",
+    "mcp__imes-knowledge__*",
+)
 EXPECTED_MCP_TOOLS = (
     "search_doctypes",
     "search_reports",
@@ -319,8 +323,11 @@ def validate_claude_package(plugin_dir: Path, errors: list[str]) -> list[str]:
         if not tools:
             errors.append(f"Agent '{name}' phải khai báo 'tools' để giới hạn quyền.")
             continue
+        absent = [t for t in MCP_TOOLS_WILDCARDS if t not in tools]
+        if absent:
+            errors.append(f"Agent '{name}' thiếu quyền dùng tri thức IMES: {', '.join(absent)}")
         if name in READ_ONLY_AGENTS:
-            unsafe = [t for t in tools if t != MCP_TOOLS_WILDCARD and t.rsplit("__", 1)[-1] not in READ_ONLY_TOOLS]
+            unsafe = [t for t in tools if t not in MCP_TOOLS_WILDCARDS and t.rsplit("__", 1)[-1] not in READ_ONLY_TOOLS]
             if unsafe:
                 errors.append(f"Agent chỉ đọc '{name}' có công cụ thay đổi dữ liệu: {', '.join(unsafe)}")
     return agents

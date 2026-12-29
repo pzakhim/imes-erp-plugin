@@ -210,6 +210,15 @@ class VerifyPluginTests(unittest.TestCase):
             )
             self.assertIn("mcp__Claude_Browser__computer", errors)
 
+    def test_agent_missing_a_knowledge_tool_name_is_rejected(self) -> None:
+        for wildcard in ("mcp__plugin_imes-erp-plugin_imes-knowledge__*", "mcp__imes-knowledge__*"):
+            errors = self._verify_modified_copy("agents/imes-create.md", f"{wildcard}, ", "")
+            self.assertIn(wildcard, errors)
+
+    def test_read_only_agent_with_another_mcp_server_is_rejected(self) -> None:
+        errors = self._verify_modified_copy("agents/imes-query.md", "tools: Read,", "tools: Read, mcp__other__*,")
+        self.assertIn("mcp__other__*", errors)
+
     def test_agent_with_pinned_model_version_is_rejected(self) -> None:
         errors = self._verify_modified_copy("agents/imes-query.md", "model: sonnet", "model: claude-sonnet-9-9")
         self.assertIn("model", errors)
