@@ -1,6 +1,6 @@
 # Danh Mục 17 Công Cụ `imes-knowledge` MCP
 
-Endpoint Streamable HTTP: `<BASE_URL>/api/v1/mcp/<tenant_slug>`, header `Authorization: Bearer <API_KEY>`. `*` = bắt buộc. Các công cụ trả danh sách đều nhận `page`, `limit`, và trả `total` cùng `nextPage` khi còn trang.
+Địa chỉ chung `https://<tên miền>/mcp` (Streamable HTTP). Công ty được xác định từ khóa kết nối, không cần chỉ định khi gọi công cụ. `*` = bắt buộc. Các công cụ trả danh sách đều nhận `page`, `limit`, và trả `total` cùng `nextPage` khi còn trang.
 
 | Công cụ | Tham số | Trả về |
 |---|---|---|

@@ -7,7 +7,7 @@ Khi người dùng gửi câu lệnh yêu cầu cài đặt plugin `imes-erp-plu
 ## Bước 1 — Kiểm tra thông tin đầu vào từ câu lệnh người dùng
 Cần có đủ 2 giá trị bắt buộc (nếu thiếu mục nào, hỏi lại người dùng trong đúng 1 câu ngắn gọn):
 1. `API_KEY`: API key của IMES Knowledge MCP (thường có tiền tố `imes_kp_...`).
-2. `MCP_URL`: Địa chỉ đầy đủ endpoint MCP (dạng `https://<domain>/api/v1/mcp/<tenant>` hoặc `http://localhost:8000/api/v1/mcp/<tenant>`).
+2. `MCP_URL`: Địa chỉ đầy đủ endpoint MCP (dạng `https://<domain>/mcp`, dùng chung cho mọi công ty).
 3. `ERP_URL` *(tùy chọn)*: URL giao diện web IMES ERP nếu người dùng cung cấp.
 
 ## Bước 2 — Chạy script cài đặt & xác minh

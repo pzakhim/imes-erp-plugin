@@ -2,10 +2,7 @@
   "mcpServers": {
     "imes-knowledge": {
       "type": "http",
-      "url": "${user_config.mcp_url}",
-      "headers": {
-        "Authorization": "Bearer ${user_config.api_key}"
-      }
+      "url": "https://31d5-222-253-40-119.ngrok-free.app/mcp"
     }
   }
 }

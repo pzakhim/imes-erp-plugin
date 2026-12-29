@@ -283,15 +283,19 @@ def validate_claude_package(plugin_dir: Path, errors: list[str]) -> list[str]:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         root_manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
         server = json.loads((plugin_dir / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["imes-knowledge"]
-        auth = server["headers"]["Authorization"]
+        url = urllib.parse.urlsplit(server["url"])
     except (OSError, ValueError, KeyError, TypeError) as exc:
         errors.append(f"Gói cài cho Claude không hợp lệ: {exc!r}")
         return []
     for key in ("name", "version"):
         if manifest.get(key) != root_manifest.get(key):
             errors.append(f"'{key}' trong .claude-plugin/plugin.json khác plugin.json.")
-    if auth != "Bearer ${user_config.api_key}":
-        errors.append(".mcp.json không được chứa API key; phải dùng ${user_config.api_key}.")
+    if set(server) != {"type", "url"} or server["type"] != "http":
+        errors.append(".mcp.json chỉ được có 'type' là http và 'url'; người dùng nhập mã đăng ký ở trang kết nối của IMES.")
+    if url.scheme != "https" or url.path != "/mcp" or url.query or url.username:
+        errors.append(".mcp.json phải dùng địa chỉ dạng https://<tên miền>/mcp, không kèm khóa.")
+    if not url.hostname or url.hostname.endswith(".invalid"):
+        errors.append(".mcp.json vẫn đang là địa chỉ mẫu; thay bằng địa chỉ MCP thật trước khi phát hành.")
 
     agents = sorted(path.stem for path in (plugin_dir / "agents").glob("*.md"))
     missing = [name for name in EXPECTED_AGENTS if name not in agents]
@@ -417,10 +421,10 @@ def _decode_http_error(status_code: int, body_text: str) -> str:
         if "MCP_KEY_REVOKED" in detail_code or "Revoked" in detail_msg:
             return "API key đã bị thu hồi vĩnh viễn (Revoked). Hãy tạo API key mới."
         if "MCP_KEY_TENANT_MISMATCH" in detail_code:
-            return "API key không khớp tenant trong URL MCP. Hãy kiểm tra lại tên tenant."
+            return "API key không khớp công ty trong địa chỉ kiểu cũ. Hãy dùng địa chỉ chung dạng https://<tên miền>/mcp."
         return f"Bị từ chối truy cập (HTTP 403): {detail_msg or detail_code or 'Forbidden'}"
     if status_code == 404:
-        return "Không tìm thấy endpoint MCP hoặc tenant (HTTP 404). Hãy kiểm tra lại MCP URL."
+        return "Không tìm thấy endpoint MCP (HTTP 404). Hãy kiểm tra lại MCP URL."
     if status_code == 429:
         return "API key đã chạm giới hạn quota (HTTP 429). Vui lòng đợi một lát rồi thử lại."
     return f"Lỗi HTTP {status_code} từ máy chủ MCP: {detail_msg or body_text[:200]}"
@@ -456,42 +460,26 @@ def check_mcp_live(
         "X-Client-Name": "imes-erp-plugin-verifier",
     }
 
+    # 1. initialize. No GET probe first: a Streamable HTTP server may answer GET with 405.
     try:
-        status_code, _, body_text = _http_request(mcp_url, method="GET", headers=base_headers)
+        status_code, resp_headers, body_text = _http_request(
+            mcp_url,
+            method="POST",
+            headers=base_headers,
+            json_body={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {"name": "imes-erp-plugin-verifier", "version": "1.0.0"},
+                },
+            },
+        )
     except Exception as exc:
         errors.append(f"Không thể kết nối tới {mcp_url}: {exc}")
         return summary
-
-    if status_code != 200:
-        errors.append(_decode_http_error(status_code, body_text))
-        return summary
-
-    try:
-        ready_json = json.loads(body_text)
-        if ready_json.get("status") != "ready":
-            warnings.append(f"GET MCP trả trạng thái lạ: {ready_json}")
-        summary["ready"] = True
-    except Exception as exc:
-        errors.append(f"Phản hồi GET từ MCP không phải JSON hợp lệ: {exc}")
-        return summary
-
-    # 1. initialize
-    init_headers = dict(base_headers)
-    status_code, resp_headers, body_text = _http_request(
-        mcp_url,
-        method="POST",
-        headers=init_headers,
-        json_body={
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "initialize",
-            "params": {
-                "protocolVersion": "2025-03-26",
-                "capabilities": {},
-                "clientInfo": {"name": "imes-erp-plugin-verifier", "version": "1.0.0"},
-            },
-        },
-    )
     if status_code != 200:
         errors.append(f"MCP initialize thất bại: {_decode_http_error(status_code, body_text)}")
         return summary
@@ -500,6 +488,7 @@ def check_mcp_live(
         if "error" in init_payload:
             errors.append(f"MCP initialize trả lỗi JSON-RPC: {init_payload['error']}")
             return summary
+        summary["ready"] = True
         server_info = (init_payload.get("result") or {}).get("serverInfo") or {}
         if server_info.get("name") != "imes-knowledge-plugin":
             warnings.append(f"serverInfo.name khác dự kiến: {server_info.get('name')}")

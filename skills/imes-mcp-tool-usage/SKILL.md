@@ -75,7 +75,7 @@ Quy trình duyệt, báo cáo, trường và tập lệnh có thể được c�
 
 - Mỗi lần gọi đều tính lượt: gộp từ khóa vào một lần tìm, dùng lại kết quả đã có trong cuộc trò chuyện.
 - Lỗi thì nói bằng lời nghiệp vụ, rồi làm tiếp bằng cách đọc màn hình:
-  - `401`: khóa sai. `403 MCP_KEY_INACTIVE` / `MCP_KEY_REVOKED`: khóa tạm dừng hoặc đã thu hồi. `403 MCP_KEY_TENANT_MISMATCH`: khóa không khớp công ty. Cả ba: liên hệ quản trị viên.
+  - `401`: chưa kết nối, hết phiên hoặc khóa sai. Trên Claude thì mời người dùng kết nối lại ở phần Connectors và nhập mã đăng ký cùng tên trên trang của IMES, không dán mã hay khóa vào chat. `403 MCP_KEY_INACTIVE` / `MCP_KEY_REVOKED`: khóa tạm dừng hoặc đã thu hồi. `403 MCP_KEY_TENANT_MISMATCH`: khóa không khớp công ty (chỉ gặp ở địa chỉ kiểu cũ). Các lỗi `403`: liên hệ quản trị viên.
   - `429`: hết lượt, chờ theo `Retry-After`.
   - Chưa có snapshot: hệ thống tri thức chưa xuất bản lần đầu. Nói rõ, không tự bịa quy tắc.
 - `wiki_feedback(target_ref, message, category, priority)`: chỉ khi màn hình thật khác tri thức và có ích cho đội vận hành. Không đưa dữ liệu khách hàng hay số tiền vào nội dung.

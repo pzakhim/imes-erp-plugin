@@ -27,15 +27,52 @@ Kiểm tra một thư mục ghi nhớ: `python3 scripts/check_notes.py <thư m�
 
 ## Cài cho Claude
 
-| Nơi dùng | Chạy được gì | Tri thức IMES |
-|---|---|---|
-| **Claude Code** | Đủ skill và agent | Tự hỏi địa chỉ và khóa khi cài |
-| **Claude Cowork** (ứng dụng máy tính) | Đủ skill và agent | Theo tài liệu, Cowork không hỏi khóa khi cài nên phần này có thể không kết nối. Trợ lý vẫn làm việc bằng cách đọc màn hình |
-| **Chat** | Chỉ skill, dùng để hỏi cách làm | Không |
+| Nơi dùng | Skill | Agent phụ | Tri thức IMES | Đọc và thao tác trên trang IMES |
+|---|---|---|---|---|
+| **Claude Code** | Đủ 13 | Đủ 4 | Có, sau khi kết nối | Cần công cụ trình duyệt |
+| **Claude Cowork** | Đủ 13 | Đủ 4 | Có, sau khi kết nối | Cần công cụ trình duyệt |
+| **Chat trên Claude web** | Đủ 13 | Không, trợ lý tự làm lần lượt các vai | Có, sau khi kết nối | Có thể không có trình duyệt; khi đó chỉ tra cứu và hướng dẫn |
 
-- Dùng thử trong Claude Code: `claude --plugin-dir <thư mục plugin>`.
-- Cài vào Cowork: nén thư mục plugin thành `.zip` rồi tải lên ở **Customize > Plugins**. Không nén kèm `mcp_config.json` vì tệp đó chứa khóa.
-- Kiểm tra gói: `claude plugin validate . --strict` và `python3 scripts/verify_plugin.py`.
+Bảng dựa trên tài liệu của Claude và chưa được xác nhận bằng bản cài thật.
+
+### Bước 1: Cài từ marketplace
+
+1. Trong Claude, mở trang **Plugins**, thêm marketplace từ GitHub: `pzakhim/imes-erp-plugin`.
+2. Chọn **IMES ERP Assistant** rồi bấm cài.
+
+### Bước 2: Kết nối
+
+1. Mở plugin, vào phần **Connectors**, chọn **imes-knowledge**, bấm **Connect**.
+2. Trang của IMES mở ra. Nhập **mã đăng ký** do quản trị viên cấp và **tên người dùng**, rồi bấm **Đăng ký**. Trang kế tiếp hỏi xác nhận, bấm **Cho phép**. **Không dán mã vào chat.**
+3. Mở cuộc trò chuyện mới và hỏi thử: *"Dùng tri thức IMES, tìm chứng từ có chữ order"*.
+
+Bạn không cần tài khoản IMES Knowledge. Mã đăng ký đã cho biết bạn thuộc công ty nào. Với gói Team hoặc Enterprise, chủ tổ chức có thể phải thêm connector ở **Organization settings > Connectors** trước, rồi từng người tự kết nối.
+
+**Claude Code:** cài từ cùng marketplace, rồi gõ `/mcp` để kết nối.
+
+### Cập nhật
+
+Bản mới nằm trên nhánh `main` của repo này. Trong Claude, cập nhật marketplace để nhận. Phiên bản hiện ở trang của plugin.
+
+### Phần nào quản lý ở đâu
+
+| Nơi | Quản lý |
+|---|---|
+| **Plugin này** | Skill, agent và cách kết nối tới MCP |
+| **IMES Knowledge Platform** | Công cụ MCP, mã đăng ký, API key, hạn mức và lượt dùng |
+
+Hết lượt, mất quyền hay cần mã mới thì liên hệ quản trị viên platform, không cần cài lại plugin.
+
+### Skill cần trình duyệt
+
+| Cần trình duyệt | Không có trình duyệt thì sao |
+|---|---|
+| `imes-read-form` (cần thêm quyền chạy đoạn lệnh đọc form), `imes-read-screen`, `imes-view-report`, `imes-erp-ui-operations`, `imes-scheduled-data-check` | Không đọc hay thao tác được trên IMES |
+| `imes-assistant`, `imes-create-document`, `imes-impact-check`, `imes-find-doctype` | Vẫn tra tri thức và hướng dẫn được, không đọc được phiếu thật |
+
+`imes-memory` cần một thư mục trên máy. `imes-mcp-tool-usage`, `imes-user-communication` và `imes-erp-setup-and-health` không cần trình duyệt.
+
+Kiểm tra gói khi sửa plugin: `claude plugin validate . --strict` và `python3 scripts/verify_plugin.py`.
 
 Nên cho mỗi người dùng tài khoản IMES **đúng vai trò của họ**. Skill và agent là hướng dẫn; quyền tài khoản trên IMES mới là lớp chặn chắc chắn.
 
@@ -51,7 +88,7 @@ Antigravity sẽ tự động:
 1. Tải repo và cài vào `~/.gemini/config/plugins/imes-erp-plugin`.
 2. Tạo cấu hình bảo mật `mcp_config.json` (chỉ kết nối `imes-knowledge` MCP, quyền `0600`).
 3. Kiểm tra hợp lệ `plugin.json`, `rules/AGENTS.md` và toàn bộ 13 skills.
-4. Kết nối thử tới máy chủ `imes-knowledge` (`GET`, `initialize`, `tools/list`, `ping`, `search_doctypes`) và báo kết quả dễ hiểu.
+4. Kết nối thử tới máy chủ `imes-knowledge` (`initialize`, `tools/list`, `ping`, `search_doctypes`) và báo kết quả dễ hiểu.
 
 *(Nếu bạn đã có repo trên máy, chỉ cần nhắn tương tự và trỏ tới thư mục repo.)*
 
@@ -67,7 +104,7 @@ bash ~/.gemini/config/plugins/imes-erp-plugin/scripts/install.sh \
   --erp-url "<URL_ERP_NEU_CO>"
 ```
 
-- `MCP_URL` thường có dạng `https://<ten-mien-do-quan-tri-vien-cung-cap>/api/v1/mcp/<ten_tenant>` (hoặc lấy trực tiếp từ màn hình **Credentials** trên IMES Knowledge Platform).
+- `MCP_URL` thường có dạng `https://<ten-mien-do-quan-tri-vien-cung-cap>/mcp`, dùng chung cho mọi công ty.
 - Tham số `--erp-url` là tùy chọn (dùng khi bạn muốn Antigravity mở trình duyệt thao tác UI trên IMES ERP).
 
 ---
@@ -143,6 +180,6 @@ python3 ~/.gemini/config/plugins/imes-erp-plugin/scripts/verify_plugin.py \
 |---|---|
 | **HTTP 401** | API key chưa đúng hoặc đã nhập nhầm ký tự. Kiểm tra và chạy lại `install.sh` với key đúng. |
 | **HTTP 403 (`MCP_KEY_INACTIVE` / `REVOKED`)** | API key đang bị tạm dừng hoặc thu hồi trên IMES Knowledge Platform. Bật lại hoặc cấp key mới. |
-| **HTTP 403 (`MCP_KEY_TENANT_MISMATCH`)** | API key không khớp với tên tenant ở cuối URL MCP (`/api/v1/mcp/<tenant>`). |
+| **HTTP 403 (`MCP_KEY_TENANT_MISMATCH`)** | Chỉ gặp ở địa chỉ kiểu cũ có tên công ty. Đổi sang `https://<ten-mien>/mcp`. |
 | **HTTP 429** | API key đã chạm giới hạn lượt gọi theo tuần/tháng. Đợi một lát hoặc liên hệ quản trị nới quota. |
 | **`empty_snapshot` (`found: false`)** | Kết nối MCP đã thông, nhưng tenant chưa xuất bản bản tri thức (Knowledge Snapshot) đầu tiên. |

@@ -82,15 +82,7 @@ def _make_handler(state: _MockMcpState):
         def do_GET(self) -> None:
             if not self._check_auth():
                 return
-            self._send_json(
-                200,
-                {
-                    "protocol": "mcp-streamable-http",
-                    "protocolVersion": "2025-03-26",
-                    "tenant": "default",
-                    "status": "ready",
-                },
-            )
+            self._send_json(405, {"detail": "Method Not Allowed"})
 
         def do_POST(self) -> None:
             if not self._check_auth():
@@ -175,7 +167,7 @@ class VerifyPluginTests(unittest.TestCase):
         self.port = self.server.server_address[1]
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
-        self.mcp_url = f"http://127.0.0.1:{self.port}/api/v1/mcp/default"
+        self.mcp_url = f"http://127.0.0.1:{self.port}/mcp"
 
     def tearDown(self) -> None:
         self.server.shutdown()
@@ -228,9 +220,18 @@ class VerifyPluginTests(unittest.TestCase):
         )
         self.assertIn("imes-memory", errors)
 
-    def test_literal_api_key_in_mcp_json_is_rejected(self) -> None:
-        errors = self._verify_modified_copy(".mcp.json", "${user_config.api_key}", "imes_kp_literal")
+    def test_key_in_claude_mcp_json_is_rejected(self) -> None:
+        errors = self._verify_modified_copy(
+            ".mcp.json", '"type": "http",', '"type": "http", "headers": {"Authorization": "Bearer x"},'
+        )
         self.assertIn(".mcp.json", errors)
+        errors = self._verify_modified_copy(".mcp.json", "/mcp", "/mcp?key=x")
+        self.assertIn(".mcp.json", errors)
+
+    def test_placeholder_url_in_claude_mcp_json_is_rejected(self) -> None:
+        url = json.loads((REPO_ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["imes-knowledge"]["url"]
+        errors = self._verify_modified_copy(".mcp.json", url, "https://imes-knowledge.invalid/mcp")
+        self.assertIn("địa chỉ mẫu", errors)
 
     def test_install_end_to_end_with_mock_mcp(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

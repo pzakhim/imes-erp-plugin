@@ -7,7 +7,6 @@ SOURCE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 API_KEY="${IMES_MCP_API_KEY:-}"
 MCP_URL="${IMES_MCP_URL:-}"
 BASE_URL="${IMES_MCP_BASE_URL:-}"
-TENANT_SLUG="${IMES_MCP_TENANT:-}"
 ERP_URL="${IMES_ERP_URL:-}"
 TARGET_DIR="${HOME}/.gemini/config/plugins/imes-erp-plugin"
 RUN_VERIFY=1
@@ -22,9 +21,8 @@ Cách dùng:
 
 Tuỳ chọn:
   --api-key <key>      API key của IMES Knowledge MCP (hoặc biến IMES_MCP_API_KEY)
-  --mcp-url <url>      URL đầy đủ tới MCP (vd: https://<ten-mien-do-quan-tri-vien-cung-cap>/api/v1/mcp/default)
-  --base-url <origin>  Base URL thay cho --mcp-url nếu ghép cùng --tenant
-  --tenant <slug>      Tenant slug khi dùng --base-url (mặc định: default)
+  --mcp-url <url>      URL đầy đủ tới MCP (vd: https://<ten-mien-do-quan-tri-vien-cung-cap>/mcp)
+  --base-url <origin>  Tên miền thay cho --mcp-url, script tự thêm /mcp
   --erp-url <url>      URL web IMES ERP dùng cho thao tác giao diện (tuỳ chọn)
   --target-dir <dir>   Thư mục cài đặt (mặc định: ~/.gemini/config/plugins/imes-erp-plugin)
   --skip-verify        Chỉ cài đặt, bỏ qua bước verify_plugin.py
@@ -45,10 +43,6 @@ while [[ $# -gt 0 ]]; do
       ;;
     --base-url)
       BASE_URL="${2:-}"
-      shift 2
-      ;;
-    --tenant)
-      TENANT_SLUG="${2:-}"
       shift 2
       ;;
     --erp-url)
@@ -89,8 +83,7 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 if [[ -z "${MCP_URL}" && -n "${BASE_URL}" ]]; then
-  TENANT_EFFECTIVE="${TENANT_SLUG:-default}"
-  MCP_URL="$(python3 -c 'import sys, urllib.parse; base=sys.argv[1].rstrip("/"); slug=urllib.parse.quote(sys.argv[2].strip() or "default"); print(f"{base}/api/v1/mcp/{slug}")' "${BASE_URL}" "${TENANT_EFFECTIVE}")"
+  MCP_URL="${BASE_URL%/}/mcp"
 fi
 
 if [[ -z "${API_KEY}" ]]; then
@@ -99,7 +92,7 @@ if [[ -z "${API_KEY}" ]]; then
 fi
 
 if [[ -z "${MCP_URL}" ]]; then
-  echo "Lỗi: Thiếu --mcp-url (hoặc --base-url + --tenant)." >&2
+  echo "Lỗi: Thiếu --mcp-url (hoặc --base-url)." >&2
   exit 2
 fi
 
