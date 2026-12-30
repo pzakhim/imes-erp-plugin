@@ -2,7 +2,7 @@
   "mcpServers": {
     "imes-knowledge": {
       "type": "http",
-      "url": "https://veronika-unvaunted-baroquely.ngrok-free.dev/mcp"
+      "url": "https://erp-dev-knowledge.imespro.ai/mcp"
     }
   }
 }
